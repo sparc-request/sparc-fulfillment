@@ -70,7 +70,7 @@
 
 
         .table-responsive
-          %table#teamApprovalTable{ data: { toggle: 'table', toolbar: '#teamApprovalToolbar', url: team_approval_time_trackings_path(format: :json), custom_sort: 'timeTrackingCustomSort', search: 'true', show_columns: 'true', show_refresh: 'true', striped: 'true', sort_name: 'date', sort_order: 'desc', pagination: 'true', page_size: 25, show_export: 'true', export_types: ['json', 'xml', 'csv', 'txt', 'sql'], click_to_select: 'true' } }
+          %table#teamApprovalTable{ data: { toggle: 'table', toolbar: '#teamApprovalToolbar', url: team_approval_time_trackings_path(format: :json), custom_sort: 'timeTrackingCustomSort', search: 'true', show_columns: 'true', show_refresh: 'true', striped: 'true', sort_name: 'date', sort_order: 'desc', pagination: 'true', page_size: 25, undefined_text: '', show_export: 'true', export_types: ['json', 'xml', 'csv', 'txt', 'sql'], click_to_select: 'true' } }
             %thead.bg-primary.text-white
               %tr
                 %th{ data: { field: 'state', checkbox: 'true' } }

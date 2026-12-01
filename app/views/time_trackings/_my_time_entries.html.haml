@@ -1,6 +1,6 @@
 .row
   .col-md-3
-    .card.h-100
+    .card.mb-3
       .card-header.bg-primary.text-white.d-flex.justify-content-between.align-items-center
         %h5 Protocols
         - if current_identity.clinical_provider?
@@ -13,6 +13,39 @@
             %input#sidebarSearch.form-control{ type: "text", placeholder: "Search...", autocomplete: "off" }
         #protocolsTree
           = render 'protocols_tree', sidebar_items: @sidebar_items, time_trackings: @time_trackings
+
+    .card
+      .card-header.bg-primary.text-white
+        %h5.mb-0 Filters
+      .card-body
+        .form-group
+          %label.font-weight-bold Study
+          = select_tag 'staff_filter_protocol', options_for_select(@staff_protocols || []), multiple: true, title: 'All Studies', class: 'form-control selectpicker', id: 'staffFilterProtocol', data: { live_search: 'true', width: '100%', actions_box: 'true', selected_text_format: 'count > 2' }
+
+        .form-group
+          %label.font-weight-bold Date Range
+          .input-group.datetimepicker.date.mb-2#staffFilterDateFromPicker{ data: { target_input: 'nearest' } }
+            = text_field_tag 'staff_filter_date_from', nil, class: 'form-control datetimepicker-input', id: 'staffFilterDateFrom', placeholder: 'Start Date', data: { target: '#staffFilterDateFromPicker', toggle: 'datetimepicker' }
+            .input-group-append{ data: { toggle: 'datetimepicker', target: '#staffFilterDateFromPicker' } }
+              .input-group-text= icon('far', 'calendar')
+          .input-group.datetimepicker.date#staffFilterDateToPicker{ data: { target_input: 'nearest' } }
+            = text_field_tag 'staff_filter_date_to', nil, class: 'form-control datetimepicker-input', id: 'staffFilterDateTo', placeholder: 'End Date', data: { target: '#staffFilterDateToPicker', toggle: 'datetimepicker' }
+            .input-group-append{ data: { toggle: 'datetimepicker', target: '#staffFilterDateToPicker' } }
+              .input-group-text= icon('far', 'calendar')
+
+        .form-group
+          %label.font-weight-bold Status
+          - TimeTracking::STATUSES.each do |st|
+            .form-check
+              = check_box_tag 'staff_filter_status[]', st, false, class: 'form-check-input staff-filter-status-checkbox', id: "staffFilterStatus_#{st.parameterize}"
+              %label.form-check-label{ for: "staffFilterStatus_#{st.parameterize}" }= st
+
+        %button.btn.btn-primary.btn-block.mt-3#staffApplyFiltersBtn{ type: 'button' }
+          = icon('fas', 'filter', class: 'mr-1')
+          Apply Filters
+        %button.btn.btn-outline-secondary.btn-block.mt-2#staffClearFiltersBtn{ type: 'button' }
+          = icon('fas', 'redo', class: 'mr-1')
+          Clear
 
   .col-md-9
     .card
@@ -34,5 +67,6 @@
                 %th{ data: { field: 'end_time', sortable: 'true', visible: 'false' } } End Time
                 %th{ data: { field: 'quantity', sort_name: 'raw_quantity', sortable: 'true' } } Qty Fulfilled
                 %th{ data: { field: 'date', sort_name: 'raw_date', sortable: 'true' } } Date Fulfilled
+                %th{ data: { field: 'entry_status', sortable: 'true', visible: 'false' } } Entry Status
                 %th{ data: { field: 'notes', sortable: 'true' } } Notes
                 %th{ data: { field: 'actions', align: 'center' } } Actions
