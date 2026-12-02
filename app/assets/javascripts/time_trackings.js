@@ -107,8 +107,8 @@ $(document).ready(function() {
 
   // 'Team Approval' tab //
 
-  // Initialize datepickers in filter sidebar
-  $('#filterDateFromPicker, #filterDateToPicker').datetimepicker({
+  // Initialize datepickers in filter sidebars
+  $('#filterDateFromPicker, #filterDateToPicker, #staffFilterDateFromPicker, #staffFilterDateToPicker').datetimepicker({
     format: 'MM/DD/YYYY',
     useCurrent: false
   });
@@ -270,6 +270,43 @@ $(document).ready(function() {
     $('.filter-status-checkbox').prop('checked', false);
 
     $('#teamApprovalTable').bootstrapTable('refresh', { url: '/time_trackings/team_approval.json' });
+  });
+
+
+  // 'My Time Entries' tab filters //
+  $(document).on('click', '#staffApplyFiltersBtn', function() {
+    var params = [];
+
+    var protocolIds = $('#staffFilterProtocol').val() || [];
+    protocolIds.forEach(function(id) {
+      if (id) params.push('protocol_ids[]=' + encodeURIComponent(id));
+    });
+
+    var dateFrom = $('#staffFilterDateFrom').val();
+    if (dateFrom) params.push('date_from=' + encodeURIComponent(dateFrom));
+
+    var dateTo = $('#staffFilterDateTo').val();
+    if (dateTo) params.push('date_to=' + encodeURIComponent(dateTo));
+
+    $('.staff-filter-status-checkbox:checked').each(function() {
+      params.push('status[]=' + encodeURIComponent($(this).val()));
+    });
+
+    var url = '/time_trackings.json';
+    if (params.length > 0) {
+      url += '?' + params.join('&');
+    }
+
+    $('#timeTrackingsTable').bootstrapTable('refresh', { url: url });
+  });
+
+  $(document).on('click', '#staffClearFiltersBtn', function() {
+    $('#staffFilterProtocol').val([]).selectpicker('refresh');
+    $('#staffFilterDateFrom').val('');
+    $('#staffFilterDateTo').val('');
+    $('.staff-filter-status-checkbox').prop('checked', false);
+
+    $('#timeTrackingsTable').bootstrapTable('refresh', { url: '/time_trackings.json' });
   });
 
 

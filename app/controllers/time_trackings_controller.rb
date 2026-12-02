@@ -5,8 +5,16 @@ class TimeTrackingsController < ApplicationController
   def index
     respond_to do |format|
       format.html do
-        # Load 'My Time Entries' sidebar data
+        # Load 'My Time Entries' sidebar data and filter dropdowns
         load_sidebar_data
+
+        if current_identity.clinical_provider?
+          staff_protocol_ids = TimeTracking.where(identity_id: current_identity.id).distinct.pluck(:protocol_id)
+          @staff_protocols = Protocol.where(id: staff_protocol_ids)
+            .includes(:sub_service_request, :sparc_protocol)
+            .map { |p| ["(#{p.srid}) #{p.short_title}".truncate(65), p.id] }
+            .sort_by(&:first)
+        end
 
         # Load 'Team Approval' filter dropdowns
         if current_identity.time_tracking_manager?
@@ -35,6 +43,30 @@ class TimeTrackingsController < ApplicationController
         @time_trackings = TimeTracking.where(identity_id: current_identity.id)
           .includes(protocol: [:sparc_protocol, :sub_service_request, :pi], line_item: :service)
           .order(date: :desc, started_at: :desc)
+
+        protocol_ids = params[:protocol_ids].presence || params[:protocol_id].presence
+        if protocol_ids.present?
+          @time_trackings = @time_trackings.where(protocol_id: protocol_ids)
+        end
+
+        if params[:date_from].present?
+          date_from = Date.strptime(params[:date_from], '%m/%d/%Y') rescue nil
+          @time_trackings = @time_trackings.where('date >= ?', date_from) if date_from
+        end
+
+        if params[:date_to].present?
+          date_to = Date.strptime(params[:date_to], '%m/%d/%Y') rescue nil
+          @time_trackings = @time_trackings.where('date <= ?', date_to) if date_to
+        end
+
+        if params[:status].present?
+          statuses = Array(params[:status])
+          if statuses.include?(TimeTracking::IN_PROGRESS)
+            @time_trackings = @time_trackings.where("status in (?) or status is null", statuses)
+          else
+            @time_trackings = @time_trackings.where(status: statuses)
+          end
+        end
       end
     end
   end

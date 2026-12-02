@@ -19,7 +19,7 @@ json.array! @team_time_trackings do |tt|
   json.pi tt.protocol&.pi&.full_name
   json.short_title content_tag(:span, tt.protocol&.short_title, class: 'd-inline-block text-truncate', style: 'max-width: 200px;', title: tt.protocol&.short_title)
   json.service_name content_tag(:span, tt.line_item&.service&.name, class: 'd-inline-block text-truncate', style: 'max-width: 200px;', title: tt.line_item&.service&.name)
-  json.component_name tt.component_name
+  json.component_name tt.component_name.to_s
   json.date tt.date&.strftime('%m/%d/%Y')
   json.raw_date tt.date&.strftime('%Y%m%d')
   json.start_time tt.started_at&.strftime('%l:%M %p')&.strip
