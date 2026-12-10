@@ -163,13 +163,21 @@ $(document).ready(function() {
     return !invalid;
   }
 
-  $(document).on('change.datetimepicker change', '#filterDateFromPicker, #filterDateToPicker, #filterDateFrom, #filterDateTo', function() {
-    validateDateRange('#filterDateFrom', '#filterDateTo', '#filterDateFromError', '#filterDateToError');
-  });
+  $(document).on(
+    'change.datetimepicker change',
+    '#filterDateFromPicker, #filterDateToPicker, #filterDateFrom, #filterDateTo',
+    function() {
+      validateDateRange('#filterDateFrom', '#filterDateTo', '#filterDateFromError', '#filterDateToError');
+    }
+  );
 
-  $(document).on('change.datetimepicker change', '#staffFilterDateFromPicker, #staffFilterDateToPicker, #staffFilterDateFrom, #staffFilterDateTo', function() {
-    validateDateRange('#staffFilterDateFrom', '#staffFilterDateTo', '#staffFilterDateFromError', '#staffFilterDateToError');
-  });
+  $(document).on(
+    'change.datetimepicker change', 
+    '#staffFilterDateFromPicker, #staffFilterDateToPicker, #staffFilterDateFrom, #staffFilterDateTo', 
+    function() {
+      validateDateRange('#staffFilterDateFrom', '#staffFilterDateTo', '#staffFilterDateFromError', '#staffFilterDateToError');
+    }
+  );
 
   // Enable/disable top action buttons based on table selections
   function updateTeamApprovalActionButtons() {
