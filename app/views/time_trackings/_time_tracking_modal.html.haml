@@ -55,7 +55,7 @@
                 = select_tag 'time_tracking[component_name]', options_for_select(time_tracking.line_item.service.components_list, time_tracking.component_name), include_blank: 'Please Select', class: 'form-control selectpicker', data: { width: '100%' }
 
           .form-group.row
-            %label.col-sm-4.col-form-label Notes
+            %label.col-sm-4.col-form-label Comments
             .col-sm-8
               = text_area_tag 'time_tracking[notes]', time_tracking.notes, class: 'form-control', rows: 3
 

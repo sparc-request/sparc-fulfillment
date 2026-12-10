@@ -1,6 +1,7 @@
 is_active = time_tracking.ended_at.nil?
 
 json.id time_tracking.id
+json.state false
 json.is_active is_active
 json._class 'table-warning' if is_active
 
@@ -10,16 +11,9 @@ json.rmid time_tracking.protocol&.research_master_id
 json.status time_tracking.protocol ? formatted_status(time_tracking.protocol) : '-'
 
 entry_status_str = time_tracking.current_status
-badge_class =
-  case entry_status_str
-  when TimeTracking::IN_PROGRESS then 'badge-primary'
-  when TimeTracking::UNDER_REVIEW then 'badge-warning text-dark'
-  when TimeTracking::READY then 'badge-success'
-  when TimeTracking::IMPORTED then 'badge-secondary'
-  else 'badge-light text-dark'
-  end
 
-json.entry_status content_tag(:span, entry_status_str, class: "badge #{badge_class} px-2 py-1")
+json.status_name entry_status_str
+json.entry_status time_tracking_status_badge(entry_status_str)
 
 display_title = @working_titles[time_tracking.protocol_id].presence || time_tracking.protocol&.short_title
 json.short_title content_tag(:span, display_title, class: 'd-inline-block text-truncate', style: 'max-width: 200px;', title: display_title)
