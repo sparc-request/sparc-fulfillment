@@ -103,6 +103,45 @@ $(document).ready(function() {
       Cookies.set('open_sidebar_line_items', openLiIds.join(','), { path: '/' });
     }
   });
+  
+  function updateStaffActionButtons() {
+    var $table = $('#timeTrackingsTable');
+    if (!$table.length) return;
+
+    var selections = $table.bootstrapTable('getSelections') || [];
+    $('#staffSelectedCount').text(selections.length);
+
+    var canSend = selections.length > 0 && selections.every(function(row) {
+      return !row.is_active && (row.status_name === 'In Progress' || row.status_name === 'Changes Requested');
+    });
+    $('#sendForReviewBtn').prop('disabled', !canSend);
+  }
+
+  $(document).on(
+    'check.bs.table uncheck.bs.table check-all.bs.table uncheck-all.bs.table load-success.bs.table',
+    '#timeTrackingsTable',
+    updateStaffActionButtons
+  );
+
+  $(document).on('click', '#sendForReviewBtn', function() {
+    var $table = $('#timeTrackingsTable');
+    var selections = $table.bootstrapTable('getSelections') || [];
+    var ids = selections.map(function(row) { return row.id; });
+    if (ids.length === 0) return;
+
+    $.ajax({
+      url: '/time_trackings/send_for_review',
+      type: 'PUT',
+      data: { ids: ids },
+      headers: { 'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content') },
+      success: function() {
+        $table.bootstrapTable('refresh');
+        $('#teamApprovalTable').bootstrapTable('refresh');
+        updateStaffActionButtons();
+      }
+    });
+  });
+    
 
 
   // 'Team Approval' tab //
@@ -112,6 +151,33 @@ $(document).ready(function() {
     format: 'MM/DD/YYYY',
     useCurrent: false
   });
+
+  
+  function validateDateRange(fromSel, toSel, fromErrSel, toErrSel) {
+    var from = moment($(fromSel).val(), 'MM/DD/YYYY', true);
+    var to = moment($(toSel).val(), 'MM/DD/YYYY', true);
+    var invalid = from.isValid() && to.isValid() && from.isAfter(to);
+
+    $(fromSel + ', ' + toSel).toggleClass('is-invalid', invalid);
+    $(fromErrSel + ', ' + toErrSel).toggleClass('d-none', !invalid);
+    return !invalid;
+  }
+
+  $(document).on(
+    'change.datetimepicker change',
+    '#filterDateFromPicker, #filterDateToPicker, #filterDateFrom, #filterDateTo',
+    function() {
+      validateDateRange('#filterDateFrom', '#filterDateTo', '#filterDateFromError', '#filterDateToError');
+    }
+  );
+
+  $(document).on(
+    'change.datetimepicker change', 
+    '#staffFilterDateFromPicker, #staffFilterDateToPicker, #staffFilterDateFrom, #staffFilterDateTo', 
+    function() {
+      validateDateRange('#staffFilterDateFrom', '#staffFilterDateTo', '#staffFilterDateFromError', '#staffFilterDateToError');
+    }
+  );
 
   // Enable/disable top action buttons based on table selections
   function updateTeamApprovalActionButtons() {
@@ -140,16 +206,18 @@ $(document).ready(function() {
     var allUnderReview = statuses.every(function(s) { return s === 'Under Review'; });
     var allReady = statuses.every(function(s) { return s === 'Ready for Import'; });
 
-    var canStartReview = statuses.every(function(s) {
-      return s === 'In Progress' || s === 'Ready for Import';
+    var canMarkReviewed = statuses.every(function(s) {
+      return s === 'In Progress' || s === 'Under Review';
+    });
+    var canRequestUpdates = statuses.every(function(s) {
+      return s === 'Under Review' || s === 'Ready for Import';
     });
 
-    $startBtn.prop('disabled', !canStartReview);
-    $finishBtn.prop('disabled', !allUnderReview);
-    $updatesBtn.prop('disabled', !allUnderReview);
+    $startBtn.prop('disabled', !allInProgress);
+    $finishBtn.prop('disabled', !canMarkReviewed);
+    $updatesBtn.prop('disabled', !canRequestUpdates);
     $importBtn.prop('disabled', !allReady);
   }
-
   // Recalculate top action button states after table events
   $(document).on(
     'check.bs.table uncheck.bs.table check-all.bs.table uncheck-all.bs.table load-success.bs.table', '#teamApprovalTable',
@@ -193,7 +261,7 @@ $(document).ready(function() {
   });
 
   $(document).on('click', '#requestUpdatesBtn', function() {
-    updateSelectedStatus('In Progress');
+    updateSelectedStatus('Changes Requested');
   });
 
   // Create fulfillments from selected time entries
@@ -224,6 +292,7 @@ $(document).ready(function() {
 
   // Apply filters
   $(document).on('click', '#applyFiltersBtn', function() {
+    if (!validateDateRange('#filterDateFrom', '#filterDateTo', '#filterDateFromError', '#filterDateToError')) return;
     var params = [];
 
     var staffIds = $('#filterStaff').val() || [];
@@ -269,12 +338,15 @@ $(document).ready(function() {
     $('#filterDateTo').val('');
     $('.filter-status-checkbox').prop('checked', false);
 
+    validateDateRange('#filterDateFrom', '#filterDateTo', '#filterDateFromError', '#filterDateToError');
+
     $('#teamApprovalTable').bootstrapTable('refresh', { url: '/time_trackings/team_approval.json' });
   });
 
 
   // 'My Time Entries' tab filters //
   $(document).on('click', '#staffApplyFiltersBtn', function() {
+    if (!validateDateRange('#staffFilterDateFrom', '#staffFilterDateTo', '#staffFilterDateFromError', '#staffFilterDateToError')) return;
     var params = [];
 
     var protocolIds = $('#staffFilterProtocol').val() || [];
@@ -305,6 +377,7 @@ $(document).ready(function() {
     $('#staffFilterDateFrom').val('');
     $('#staffFilterDateTo').val('');
     $('.staff-filter-status-checkbox').prop('checked', false);
+    validateDateRange('#staffFilterDateFrom', '#staffFilterDateTo', '#staffFilterDateFromError', '#staffFilterDateToError');
 
     $('#timeTrackingsTable').bootstrapTable('refresh', { url: '/time_trackings.json' });
   });

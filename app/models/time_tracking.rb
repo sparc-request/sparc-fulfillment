@@ -1,10 +1,14 @@
 class TimeTracking < ApplicationRecord
+
   STATUSES = [
     IN_PROGRESS = "In Progress",
     UNDER_REVIEW = "Under Review",
+    CHANGES_REQUESTED = "Changes Requested",
     READY = "Ready for Import",
     IMPORTED = "Imported"
   ].freeze
+
+  EDITABLE_STATUSES = [IN_PROGRESS, CHANGES_REQUESTED].freeze
 
   belongs_to :identity
   belongs_to :protocol
@@ -66,11 +70,11 @@ class TimeTracking < ApplicationRecord
   end
 
   def locked?
-    current_status != IN_PROGRESS
+    !EDITABLE_STATUSES.include?(current_status)
   end
 
   def editable_by?(identity)
-    identity_id == identity.id && current_status == IN_PROGRESS
+    identity_id == identity.id && !locked?
   end
 
   def stop

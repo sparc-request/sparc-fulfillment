@@ -294,6 +294,17 @@ class TimeTrackingsController < ApplicationController
     render json: { success: true, count: time_trackings.count }
   end
 
+  def send_for_review
+    ids = Array(params[:ids]).map(&:to_i)
+    time_trackings = TimeTracking.where(identity_id: current_identity.id, id: ids)
+      .where.not(ended_at: nil)
+      .where("status in (?) or status is null", TimeTracking::EDITABLE_STATUSES)
+
+    time_trackings.update_all(status: TimeTracking::UNDER_REVIEW)
+
+    render json: { success: true, count: time_trackings.count }
+  end
+
   def import_to_fulfillments
     ids = Array(params[:ids]).map(&:to_i)
     time_trackings = TimeTracking.managed_by(current_identity)

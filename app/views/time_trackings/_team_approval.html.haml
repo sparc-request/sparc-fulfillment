@@ -22,10 +22,12 @@
             = text_field_tag 'filter_date_from', nil, class: 'form-control datetimepicker-input', id: 'filterDateFrom', placeholder: 'Start Date', data: { target: '#filterDateFromPicker', toggle: 'datetimepicker' }
             .input-group-append{ data: { toggle: 'datetimepicker', target: '#filterDateFromPicker' } }
               .input-group-text= icon('far', 'calendar')
+          %small.form-text.text-danger.mb-2.d-none#filterDateFromError Start date must be before End date
           .input-group.datetimepicker.date#filterDateToPicker{ data: { target_input: 'nearest' } }
             = text_field_tag 'filter_date_to', nil, class: 'form-control datetimepicker-input', id: 'filterDateTo', placeholder: 'End Date', data: { target: '#filterDateToPicker', toggle: 'datetimepicker' }
             .input-group-append{ data: { toggle: 'datetimepicker', target: '#filterDateToPicker' } }
               .input-group-text= icon('far', 'calendar')
+          %small.form-text.text-danger.d-none#filterDateToError End date must be after Start date
 
         .form-group
           %label.font-weight-bold Status
@@ -60,30 +62,29 @@
             Start Review
           %button.btn.btn-sm.btn-primary.mr-2#finishReviewBtn{ type: 'button', disabled: true }
             = icon('fas', 'check-circle', class: 'mr-1')
-            Finish Review
-          %button.btn.btn-sm.btn-success.mr-2#importToFulfillmentsBtn{ type: 'button', disabled: true }
-            = icon('fas', 'file-import', class: 'mr-1')
-            Import to Fulfillment
-          %button.btn.btn-sm.btn-warning.text-dark#requestUpdatesBtn{ type: 'button', disabled: true }
+            Mark as Reviewed
+          %button.btn.btn-sm.btn-warning.text-dark.mr-2#requestUpdatesBtn{ type: 'button', disabled: true }
             = icon('fas', 'undo', class: 'mr-1')
             Request Staff Updates
+          %button.btn.btn-sm.btn-success#importToFulfillmentsBtn{ type: 'button', disabled: true }
+            = icon('fas', 'file-import', class: 'mr-1')
+            Import to Fulfillment
 
 
-        .table-responsive
-          %table#teamApprovalTable{ data: { toggle: 'table', toolbar: '#teamApprovalToolbar', url: team_approval_time_trackings_path(format: :json), custom_sort: 'timeTrackingCustomSort', search: 'true', show_columns: 'true', show_refresh: 'true', striped: 'true', sort_name: 'date', sort_order: 'desc', pagination: 'true', page_size: 25, undefined_text: '', show_export: 'true', export_types: ['json', 'xml', 'csv', 'txt', 'sql'], click_to_select: 'true' } }
-            %thead.bg-primary.text-white
-              %tr
-                %th{ data: { field: 'state', checkbox: 'true' } }
-                %th{ data: { field: 'staff_name', sortable: 'true' } } Staff Member
-                %th{ data: { field: 'srid', sort_name: 'raw_srid', sortable: 'true' } } SRID
-                %th{ data: { field: 'pi', sortable: 'true', visible: 'false' } } PI
-                %th{ data: { field: 'short_title', sortable: 'true' } } Study Title
-                %th{ data: { field: 'service_name', sortable: 'true' } } Service
-                %th{ data: { field: 'component_name', sortable: 'true' } } Component
-                %th{ data: { field: 'date', sort_name: 'raw_date', sortable: 'true' } } Date
-                %th{ data: { field: 'start_time', sort_name: 'raw_start_time', sortable: 'true', visible: 'false' } } Start Time
-                %th{ data: { field: 'end_time', sort_name: 'raw_end_time', sortable: 'true', visible: 'false' } } End Time
-                %th{ data: { field: 'quantity', sort_name: 'raw_quantity', sortable: 'true' } } Total Hours
-                %th{ data: { field: 'status', sortable: 'true' } } Status
-                %th{ data: { field: 'notes', sortable: 'true' } } Notes
-                %th{ data: { field: 'actions', align: 'center' } } Actions
+        %table#teamApprovalTable{ data: { toggle: 'table', toolbar: '#teamApprovalToolbar', url: team_approval_time_trackings_path(format: :json), custom_sort: 'timeTrackingCustomSort', search: 'true', show_columns: 'true', show_refresh: 'true', striped: 'true', sort_name: 'date', sort_order: 'desc', pagination: 'true', page_size: 25, undefined_text: '', show_export: 'true', export_types: ['json', 'xml', 'csv', 'txt', 'sql'], click_to_select: 'true' } }
+          %thead.bg-primary.text-white
+            %tr
+              %th{ data: { field: 'state', checkbox: 'true' } }
+              %th{ data: { field: 'staff_name', sortable: 'true' } } Staff Member
+              %th{ data: { field: 'srid', sort_name: 'raw_srid', sortable: 'true' } } SRID
+              %th{ data: { field: 'pi', sortable: 'true', visible: 'false' } } PI
+              %th{ data: { field: 'short_title', sortable: 'true' } } Study Title
+              %th{ data: { field: 'service_name', sortable: 'true' } } Service
+              %th{ data: { field: 'component_name', sortable: 'true' } } Component
+              %th{ data: { field: 'date', sort_name: 'raw_date', sortable: 'true' } } Date
+              %th{ data: { field: 'start_time', sort_name: 'raw_start_time', sortable: 'true', visible: 'false' } } Start Time
+              %th{ data: { field: 'end_time', sort_name: 'raw_end_time', sortable: 'true', visible: 'false' } } End Time
+              %th{ data: { field: 'quantity', sort_name: 'raw_quantity', sortable: 'true' } } Total Hours
+              %th{ data: { field: 'status', sortable: 'true' } } Status
+              %th{ data: { field: 'notes', sortable: 'true' } } Comments
+              %th{ data: { field: 'actions', align: 'center' } } Actions

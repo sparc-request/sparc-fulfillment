@@ -80,6 +80,7 @@ Rails.application.routes.draw do
       delete :remove_protocol
       get :team_approval
       put :update_status
+      put :send_for_review
       post :import_to_fulfillments
     end
     member do
