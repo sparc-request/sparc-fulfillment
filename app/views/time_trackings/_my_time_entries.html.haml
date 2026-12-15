@@ -66,21 +66,22 @@
             = icon('fas', 'paper-plane', class: 'mr-1')
             Send for Review
 
-        %table#timeTrackingsTable{ data: { toggle: 'table', toolbar: '#myTimeEntriesToolbar', url: time_trackings_path(format: :json), custom_sort: 'timeTrackingCustomSort', search: 'true', show_columns: 'true', show_refresh: 'true', striped: 'true', sort_name: 'date', sort_order: 'desc', sort_reset: 'true', undefined_text: '', row_style: 'timeTrackingRowStyle', show_export: 'true', export_types: ['json', 'xml', 'csv', 'txt', 'sql'], cookie: 'true', cookie_id_table: 'time-trackings-table-v2', click_to_select: 'true' } }
+        %table#timeTrackingsTable{ data: { toggle: 'table', toolbar: '#myTimeEntriesToolbar', url: time_trackings_path(format: :json), custom_sort: 'timeTrackingCustomSort', search: 'true', show_columns: 'true', show_refresh: 'true', striped: 'true', sort_name: 'date', sort_order: 'desc', sort_reset: 'true', undefined_text: '', row_style: 'timeTrackingRowStyle', show_export: 'true', export_types: ['json', 'xml', 'csv', 'txt', 'sql'], cookie: 'true', cookie_id_table: 'time-trackings-table-v3', click_to_select: 'true' } }
           %thead.bg-primary.text-white
             %tr
               %th{ data: { field: 'state', checkbox: 'true' }}
               %th{ data: { field: 'srid', sort_name: 'raw_srid', sortable: 'true' } } SRID
               %th{ data: { field: 'rmid', sortable: 'true', visible: 'false' } } RMID
               %th{ data: { field: 'status', sortable: 'true', visible: 'false' } } Status
-              %th{ data: { field: 'short_title', sortable: 'true' } } Short Title
-              %th{ data: { field: 'pi', sortable: 'true' } } Principal Investigator
+              %th{ data: { field: 'working_title', sortable: 'true' } } Working Title
+              %th{ data: { field: 'short_title', sortable: 'true', visible: 'false' } } Short Title
+              %th{ data: { field: 'pi', sortable: 'true' } } PI
               %th{ data: { field: 'service_name', sortable: 'true' } } Service
               %th{ data: { field: 'component_name', sortable: 'true' } } Component
+              %th{ data: { field: 'date', sort_name: 'raw_date', sortable: 'true' } } Date
               %th{ data: { field: 'start_time', sortable: 'true', visible: 'false' } } Start Time
               %th{ data: { field: 'end_time', sortable: 'true', visible: 'false' } } End Time
-              %th{ data: { field: 'quantity', sort_name: 'raw_quantity', sortable: 'true' } } Qty Fulfilled
-              %th{ data: { field: 'date', sort_name: 'raw_date', sortable: 'true' } } Date Fulfilled
-              %th{ data: { field: 'entry_status', sortable: 'true' } } Entry Status
+              %th{ data: { field: 'quantity', sort_name: 'raw_quantity', sortable: 'true' } } Total Hours
               %th{ data: { field: 'notes', sortable: 'true' } } Comments
+              %th{ data: { field: 'entry_status', sortable: 'true' } } Entry Status
               %th{ data: { field: 'actions', align: 'center' } } Actions
