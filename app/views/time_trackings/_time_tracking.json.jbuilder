@@ -15,8 +15,11 @@ entry_status_str = time_tracking.current_status
 json.status_name entry_status_str
 json.entry_status time_tracking_status_badge(entry_status_str)
 
-display_title = @working_titles[time_tracking.protocol_id].presence || time_tracking.protocol&.short_title
-json.short_title content_tag(:span, display_title, class: 'd-inline-block text-truncate', style: 'max-width: 200px;', title: display_title)
+working_title = @working_titles[time_tracking.protocol_id].presence || time_tracking.protocol&.short_title
+json.working_title content_tag(:span, working_title, class: 'd-inline-block text-truncate', style: 'max-width: 200px', title: working_title)
+
+short_title = time_tracking.protocol&.short_title
+json.short_title content_tag(:span, short_title, class: 'd-inline-block text-truncate', style: 'max-width: 200px;', title: short_title)
 
 json.pi time_tracking.protocol&.pi&.full_name
 json.service_name content_tag(:span, time_tracking.line_item&.service&.name, class: 'd-inline-block text-truncate', style: 'max-width: 200px;', title: time_tracking.line_item&.service&.name)

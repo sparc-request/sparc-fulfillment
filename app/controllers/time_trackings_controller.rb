@@ -281,6 +281,11 @@ class TimeTrackingsController < ApplicationController
       end
     end
 
+    @team_working_titles = TimeTrackingProtocol
+      .where(identity_id: @team_time_trackings.select(:identity_id), protocol_id: @team_time_trackings.select(:protocol_id))
+      .pluck(:identity_id, :protocol_id, :working_title)
+      .each_with_object({}) { |(id_id, prot_id, title), h| h[[id_id, prot_id]] = title }
+
     respond_to do |format|
       format.json
     end
