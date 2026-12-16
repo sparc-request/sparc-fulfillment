@@ -71,5 +71,16 @@ module ClinicalWorkFulfillment
 
     # Force SSL
     config.force_ssl if ENV.fetch('GLOBAL_SCHEME') == 'https'
+
+    # Rails 7 yaml parser config for Auditing Report
+    config.active_record.yaml_column_permitted_classes ||= []
+    config.active_record.yaml_column_permitted_classes += [
+      Symbol,
+      Date,
+      Time,
+      BigDecimal,
+      ActiveSupport::TimeWithZone,
+      ActiveSupport::TimeZone
+    ]
   end
 end
