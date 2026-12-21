@@ -16,6 +16,7 @@ class TimeTracking < ApplicationRecord
   belongs_to :line_item
 
   has_one :fulfillment
+  has_many :notes, as: :notable, dependent: :destroy
 
   validate :component_presence_if_required_by_service
 
@@ -57,12 +58,16 @@ class TimeTracking < ApplicationRecord
       fulfillment.components.create!(component: component_name)
     end
 
-    if notes.present? && fulfillment.notes.where(comment: notes, identity_id: identity_id).none?
-      fulfillment.notes.create!(kind: 'note', comment: notes, identity_id: identity_id)
+    if comments.present? && fulfillment.notes.where(comment: comments, identity_id: identity_id).none?
+      fulfillment.notes.create!(kind: 'note', comment: comments, identity_id: identity_id)
     end
 
     update!(status: IMPORTED)
     fulfillment
+  end
+
+  def friendly_notable_type
+    'Time Entry'
   end
 
   def current_status

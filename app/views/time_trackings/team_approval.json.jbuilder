@@ -27,6 +27,10 @@ json.array! @team_time_trackings do |tt|
   json.raw_quantity tt.quantity.to_f
   json.status_name status_str
   json.entry_status time_tracking_status_badge(status_str)
-  json.notes tt.notes.present? ? content_tag(:span, tt.notes, class: 'd-inline-block text-truncate', style: 'max-width: 200px;', title: tt.notes) : ''
-  json.actions link_to('View', edit_time_tracking_path(tt), remote: true, class: 'btn btn-sm btn-primary py-0 px-2')
+  json.comments tt.comments.present? ? content_tag(:span, tt.comments, class: 'd-inline-block text-truncate', style: 'max-width: 200px;', title: tt.comments) : ''
+
+  view_btn = link_to('View', edit_time_tracking_path(tt), remote: true, class: 'btn btn-sm btn-primary py-0 px-2')
+  notes_btn = time_tracking_notes_button(tt)
+
+  json.actions "#{view_btn} #{notes_btn}"
 end

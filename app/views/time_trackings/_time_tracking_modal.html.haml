@@ -57,7 +57,7 @@
           .form-group.row
             %label.col-sm-4.col-form-label Comments
             .col-sm-8
-              = text_area_tag 'time_tracking[notes]', time_tracking.notes, class: 'form-control', rows: 3
+              = text_area_tag 'time_tracking[comments]', time_tracking.comments, class: 'form-control', rows: 3
 
       .modal-footer
         %button.btn.btn-secondary{ type: "button", data: { dismiss: "modal" } } Close

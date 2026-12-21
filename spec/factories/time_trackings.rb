@@ -9,7 +9,7 @@ FactoryBot.define do
     started_at { "2026-07-26 19:58:16" }
     ended_at { "2026-07-26 19:58:16" }
     quantity { "9.99" }
-    notes { "MyString" }
+    comments { "MyString" }
     text { "MyString" }
     status { "MyString" }
   end
