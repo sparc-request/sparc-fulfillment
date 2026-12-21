@@ -41,7 +41,7 @@ class TimeTrackingsController < ApplicationController
       format.json do
         @working_titles = current_identity.time_tracking_protocols.pluck(:protocol_id, :working_title).to_h
         @time_trackings = TimeTracking.where(identity_id: current_identity.id)
-          .includes(protocol: [:sparc_protocol, :sub_service_request, :pi], line_item: :service)
+          .includes(:notes, protocol: [:sparc_protocol, :sub_service_request, :pi], line_item: :service)
           .order(date: :desc, started_at: :desc)
 
         protocol_ids = params[:protocol_ids].presence || params[:protocol_id].presence
@@ -137,7 +137,7 @@ class TimeTrackingsController < ApplicationController
       ended_at: ended_at || time_tracking_params[:ended_at],
       quantity: diff_hours || time_tracking_params[:quantity],
       component_name: time_tracking_params[:component_name],
-      notes: time_tracking_params[:notes]
+      comments: time_tracking_params[:comments]
     )
     else
       @errors = @time_tracking.errors
@@ -242,7 +242,7 @@ class TimeTrackingsController < ApplicationController
   def team_approval
     @team_time_trackings = TimeTracking.managed_by(current_identity)
       .where.not(ended_at: nil)
-      .includes(:identity, protocol: [:sparc_protocol, :sub_service_request, :pi], line_item: :service)
+      .includes(:identity, :notes, protocol: [:sparc_protocol, :sub_service_request, :pi], line_item: :service)
       .order(date: :desc, started_at: :desc)
 
     identity_ids = params[:identity_ids].presence || params[:identity_id].presence
@@ -356,7 +356,7 @@ class TimeTrackingsController < ApplicationController
       :started_at,
       :ended_at,
       :quantity,
-      :notes
+      :comments
     )
   end
 end

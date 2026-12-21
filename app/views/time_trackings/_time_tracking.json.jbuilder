@@ -27,7 +27,9 @@ json.service_name content_tag(:span, time_tracking.line_item&.service&.name, cla
 json.component_name time_tracking.component_name.to_s
 json.start_time time_tracking.started_at&.strftime('%l:%M %p')&.strip
 json.end_time time_tracking.ended_at&.strftime('%l:%M %p')&.strip
-json.notes time_tracking.notes.present? ? content_tag(:span, time_tracking.notes, class: 'd-inline-block text-truncate', style: 'max-width: 200px', title: time_tracking.notes) : ''
+json.comments time_tracking.comments.present? ? content_tag(:span, time_tracking.comments, class: 'd-inline-block text-truncate', style: 'max-width: 200px', title: time_tracking.comments) : ''
+
+notes_btn = time_tracking_notes_button(time_tracking)
 
 if is_active
   start_time_str = time_tracking.started_at&.strftime('%l:%M %p')&.strip
@@ -37,14 +39,17 @@ if is_active
   json.date ""
 
   json.raw_date '99999999'
-  json.actions link_to(
-    'Stop',
+
+  stop_btn = link_to(
+   'Stop',
     stop_time_tracking_path(time_tracking),
     method: :put,
     remote: true,
     class: 'btn btn-sm btn-danger py-0 px-2 font-weight-bold',
     title: 'Stop'
   )
+  json.actions "#{stop_btn} #{notes_btn}"
+
 else
   json.quantity number_with_precision(time_tracking.quantity, precision: 2)
   json.raw_quantity time_tracking.quantity.to_f
@@ -60,7 +65,7 @@ else
       title: "View Time Entries"
     )
     lock_icon = content_tag(:span, icon('fas', 'lock'), class: 'text-muted', title: "Locked (#{time_tracking.current_status})")
-    json.actions "#{view_btn} #{lock_icon}"
+    json.actions "#{view_btn} #{notes_btn} #{lock_icon}"
   else
     edit_btn = link_to(
       icon('fas', 'edit'),
@@ -80,6 +85,6 @@ else
       title: 'Delete'
     )
 
-    json.actions "#{edit_btn} #{delete_btn}"
+    json.actions "#{edit_btn} #{notes_btn} #{delete_btn}"
   end
 end
